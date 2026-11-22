@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ExpenseService } from '../expense.service';
-import { CATEGORY_ICONS, CATEGORY_LABELS, Expense } from '../expense.model';
+import { CATEGORY_ICONS, CATEGORY_LABELS, Category, Expense } from '../expense.model';
 import { FaNumberPipe } from '../fa-number.pipe';
 import { JalaliDatePipe } from '../jalali-date.pipe';
 import { ConfirmDialog, ConfirmDialogData } from '../confirm-dialog';
@@ -17,6 +17,29 @@ export class ExpenseList {
   private readonly dialog = inject(MatDialog);
   protected readonly labels = CATEGORY_LABELS;
   protected readonly icons = CATEGORY_ICONS;
+  protected readonly categories = Object.keys(CATEGORY_LABELS) as Category[];
+
+  protected readonly query = signal('');
+  protected readonly categoryFilter = signal<Category | 'all'>('all');
+
+  protected readonly filtered = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    const cat = this.categoryFilter();
+    return this.expenseService.monthExpenses().filter(
+      (e) =>
+        (cat === 'all' || e.category === cat) &&
+        (!q || e.note.toLowerCase().includes(q) || this.labels[e.category].includes(q)),
+    );
+  });
+
+  protected readonly hasFilters = computed(
+    () => this.query().trim() !== '' || this.categoryFilter() !== 'all',
+  );
+
+  clearFilters() {
+    this.query.set('');
+    this.categoryFilter.set('all');
+  }
 
   confirmDelete(e: Expense) {
     this.dialog

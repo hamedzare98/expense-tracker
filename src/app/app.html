@@ -1,23 +1,65 @@
 <main class="max-w-5xl mx-auto px-4 py-8 space-y-6">
-  <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700
+   <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700
                  p-6 text-white shadow-xl shadow-emerald-700/20">
     <div class="absolute -top-10 -left-10 size-40 rounded-full bg-white/10"></div>
     <div class="absolute -bottom-16 left-20 size-48 rounded-full bg-white/5"></div>
 
-    <p class="relative text-sm text-emerald-100">
-      مجموع خرج {{ monthName }} {{ year | faNumber: false }}
-    </p>
-    <p class="relative mt-2 text-4xl font-extrabold">
-      {{ expenseService.thisMonthTotal() | faNumber }}
-      <span class="text-lg font-medium text-emerald-100">تومان</span>
-    </p>
+    <div class="relative flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-sm text-emerald-100">جمع خرج</p>
+        <p class="mt-2 text-4xl font-extrabold">
+          @if (expenseService.monthTotal()) {
+            {{ expenseService.monthTotal() | faNumber }}
+            <span class="text-lg font-medium text-emerald-100">تومان</span>
+          } @else {
+            <span class="text-2xl font-bold">بدون خرج</span>
+          }
+        </p>
+      </div>
+
+      <div class="flex flex-col items-center gap-2">
+        <div class="flex items-center rounded-2xl bg-white/15 p-1">
+          <button type="button" (click)="expenseService.prevMonth()"
+            aria-label="ماه قبل" title="ماه قبل"
+            class="grid size-9 place-items-center rounded-xl transition hover:bg-white/20">
+            <svg class="size-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" clip-rule="evenodd"
+                d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" />
+            </svg>
+          </button>
+
+          <span class="min-w-28 px-2 text-center font-bold">
+            {{ expenseService.monthName() }}
+            {{ expenseService.selectedMonth().jy | faNumber: false }}
+          </span>
+
+          <button type="button" (click)="expenseService.nextMonth()"
+            aria-label="ماه بعد" title="ماه بعد"
+            [disabled]="expenseService.isCurrentMonth()"
+            class="grid size-9 place-items-center rounded-xl transition hover:bg-white/20
+                   disabled:opacity-30 disabled:hover:bg-transparent">
+            <svg class="size-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" clip-rule="evenodd"
+                d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" />
+            </svg>
+          </button>
+        </div>
+
+        @if (!expenseService.isCurrentMonth()) {
+          <button type="button" (click)="expenseService.goToCurrentMonth()"
+            class="rounded-full bg-white/15 px-3 py-1 text-xs font-medium transition hover:bg-white/25">
+            برگشت به این ماه
+          </button>
+        }
+      </div>
+    </div>
   </header>
 
   <div class="grid gap-6 lg:grid-cols-2 items-start">
     <div class="lg:sticky lg:top-6 bg-white rounded-3xl shadow-xl shadow-slate-200/70 p-6">
       <app-expense-form (submitted)="expenseService.add($event)" />
     </div>
-   <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-6">
       <app-category-summary />
       <app-expense-list />
     </div>
